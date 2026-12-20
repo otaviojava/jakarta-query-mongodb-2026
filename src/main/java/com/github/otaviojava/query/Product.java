@@ -12,14 +12,14 @@ import java.util.UUID;
 public record Product(
         @Id UUID id,
         @Column String name,
-        @Column String category,
+        @Column Category category,
         @Column BigDecimal price,
         @Column BigDecimal cost,
         @Column int stock,
         @Column int minimumStock,
         @Column LocalDateTime createdAt) {
 
-    public static Product of(String name, String category, String price, String cost,
+    public static Product of(String name, Category category, String price, String cost,
                              int stock, int minimumStock) {
         return new Product(UUID.randomUUID(), name, category, new BigDecimal(price),
                 new BigDecimal(cost), stock, minimumStock, LocalDateTime.now());
