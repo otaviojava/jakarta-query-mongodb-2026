@@ -59,16 +59,16 @@ mvn exec:java
 Weld and MongoDB driver log lines are omitted. Ids and timestamps will differ:
 
 ```text
-Electronics products:
-  Product[id=ed77460e-9a5c-4160-aa7f-6b374e83a238, name=Mechanical Keyboard, category=Electronics, price=149.9, cost=89.5, stock=25, minimumStock=5, createdAt=2026-12-20T09:45:53.464680]
-  Product[id=0ba3a406-f7a8-4796-a207-65ea2def72f0, name=Wireless Mouse, category=Electronics, price=59.9, cost=30.0, stock=3, minimumStock=10, createdAt=2026-12-20T09:45:53.464697]
+Accessories:
+  Product[id=39290893-1544-4f96-a435-6c6fdcebf441, name=Laptop Stand, category=ACCESSORIES, price=29.9, cost=12.0, stock=30, minimumStock=8, createdAt=2026-12-20T11:12:22.768388]
+  Product[id=a32463f2-0c53-4d4c-b963-2ad481940bda, name=USB-C Hub, category=ACCESSORIES, price=39.9, cost=18.0, stock=40, minimumStock=10, createdAt=2026-12-20T11:12:22.768376]
 ```
 
-The application clears the `Product` collection on each run, then inserts three products (two Electronics, one Furniture) and queries with:
+The application clears the `Product` collection on each run, then inserts six products and queries the `ACCESSORIES` category using the `Category` enum as a named parameter:
 
 ```java
 template.typedQuery("FROM Product WHERE category = :category ORDER BY name", Product.class)
-        .bind("category", "Electronics")
+        .bind("category", Category.ACCESSORIES)
         .result();
 ```
 
