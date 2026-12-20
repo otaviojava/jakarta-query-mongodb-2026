@@ -2,27 +2,30 @@ package com.github.otaviojava.query;
 
 import jakarta.enterprise.inject.se.SeContainer;
 import jakarta.enterprise.inject.se.SeContainerInitializer;
+import jakarta.nosql.Template;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.util.List;
 
 public class App {
 
     public static void main(String[] args) {
         try (SeContainer container = SeContainerInitializer.newInstance().initialize()) {
-            ProductRepository repository = container.select(ProductRepository.class).get();
+            Template template = container.select(Template.class).get();
 
-            Product keyboard = new Product("Mechanical Keyboard", "Electronics",
-                    new BigDecimal("149.90"), new BigDecimal("89.50"),
-                    25, 5, LocalDateTime.now());
+            template.query("DELETE FROM Product").executeUpdate();
 
-            Product saved = repository.save(keyboard);
-            System.out.println("Saved:     " + saved);
+            template.insert(List.of(
+                    Product.of("Mechanical Keyboard", "Electronics", "149.90", "89.50", 25, 5),
+                    Product.of("Wireless Mouse", "Electronics", "59.90", "30.00", 3, 10),
+                    Product.of("Office Chair", "Furniture", "399.00", "250.00", 8, 2)));
 
-            repository.findById(saved.getId())
-                    .ifPresentOrElse(
-                            product -> System.out.println("Retrieved: " + product),
-                            () -> System.out.println("Product not found: " + saved.getId()));
+            List<Product> electronics = template
+                    .typedQuery("FROM Product WHERE category = :category ORDER BY name", Product.class)
+                    .bind("category", "Electronics")
+                    .result();
+
+            System.out.println("Electronics products:");
+            electronics.forEach(product -> System.out.println("  " + product));
         }
     }
 }
