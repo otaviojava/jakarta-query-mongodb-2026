@@ -3,9 +3,9 @@ Explore Jakarta Query — Jakarta Common Query Language — with MongoDB, Eclips
 
 ## 1. Introduction
 
-This project is the reference implementation for a series of technical articles on **Jakarta Query**. At this stage it only validates the infrastructure: it starts CDI in Java SE, connects to a local MongoDB, persists a `Product` and reads it back through a Jakarta Data repository. The Jakarta Query examples will be added on top of this foundation.
+This project is the reference implementation for a series of technical articles on **Jakarta Query** (JCQL). At this stage it only validates the infrastructure: it starts CDI in Java SE, connects to a local MongoDB, inserts sample `Product` records through the Jakarta NoSQL `Template` and runs a first string-based query using `Template.typedQuery()` with a named parameter. More Jakarta Query examples will be added on top of this foundation.
 
-> **Note:** Jakarta Query is still under development, and Eclipse JNoSQL `2.0.0-M2` is a **milestone** release. APIs and behavior may change before the final releases.
+> **Note:** Jakarta Query and Jakarta NoSQL 1.1 are still under development, and Eclipse JNoSQL `2.0.0-M2` is a **milestone** release. APIs and behavior may change before the final releases.
 
 ## 2. Technology stack
 
@@ -14,7 +14,6 @@ This project is the reference implementation for a series of technical articles 
 | Java | 21 |
 | Eclipse JNoSQL (`jnosql-mongodb`) | 2.0.0-M2 |
 | Jakarta NoSQL API | 1.1.0-M4 (transitive) |
-| Jakarta Data API | 1.1.0-M4 (transitive) |
 | Weld SE | 6.0.2.Final |
 | MicroProfile Config (SmallRye) | 3.1 / 3.12.4 |
 | MongoDB | 8.0 |
@@ -32,7 +31,7 @@ This project is the reference implementation for a series of technical articles 
 docker run -d --name mongodb-jakarta-query -p 127.0.0.1:27017:27017 mongo:8.0
 ```
 
-The port is bound to `127.0.0.1` only. **This example runs without MongoDB authentication for tutorial purposes only. Never use this setup in production.**
+The port is bound to `127.0.0.1` only. **This MongoDB instance runs without authentication and is intended only for local development and demonstrations. Never use this setup in production.**
 
 ## 5. Database configuration
 
@@ -57,11 +56,20 @@ mvn exec:java
 
 ## 8. Expected output
 
-Weld and MongoDB driver log lines are omitted. The id and timestamp will differ:
+Weld and MongoDB driver log lines are omitted. Ids and timestamps will differ:
 
 ```text
-Saved:     Product{id='6b27a240694134539ab505b1', name='Mechanical Keyboard', category='Electronics', price=149.90, cost=89.50, stock=25, minimumStock=5, createdAt=2026-12-20T09:39:12.199531}
-Retrieved: Product{id='6b27a240694134539ab505b1', name='Mechanical Keyboard', category='Electronics', price=149.9, cost=89.5, stock=25, minimumStock=5, createdAt=2026-12-20T09:39:12.199531}
+Electronics products:
+  Product[id=ed77460e-9a5c-4160-aa7f-6b374e83a238, name=Mechanical Keyboard, category=Electronics, price=149.9, cost=89.5, stock=25, minimumStock=5, createdAt=2026-12-20T09:45:53.464680]
+  Product[id=0ba3a406-f7a8-4796-a207-65ea2def72f0, name=Wireless Mouse, category=Electronics, price=59.9, cost=30.0, stock=3, minimumStock=10, createdAt=2026-12-20T09:45:53.464697]
+```
+
+The application clears the `Product` collection on each run, then inserts three products (two Electronics, one Furniture) and queries with:
+
+```java
+template.typedQuery("FROM Product WHERE category = :category ORDER BY name", Product.class)
+        .bind("category", "Electronics")
+        .result();
 ```
 
 ## 9. Stopping and removing the MongoDB container
@@ -76,5 +84,4 @@ docker rm mongodb-jakarta-query
 - [Eclipse JNoSQL](https://www.jnosql.org/)
 - [Jakarta Query](https://jakarta.ee/specifications/query/)
 - [Jakarta NoSQL](https://jakarta.ee/specifications/nosql/)
-- [Jakarta Data](https://jakarta.ee/specifications/data/)
 - [Reference examples](https://github.com/JNOSQL/demos-se)
