@@ -17,11 +17,12 @@ public record Product(
         @Column BigDecimal cost,
         @Column int stock,
         @Column int minimumStock,
-        @Column LocalDateTime createdAt) {
+        @Column LocalDateTime createdAt,
+        @Column boolean active) {
 
     public static Product of(String name, Category category, String price, String cost,
-                             int stock, int minimumStock) {
+                             int stock, int minimumStock, boolean active) {
         return new Product(UUID.randomUUID(), name, category, new BigDecimal(price),
-                new BigDecimal(cost), stock, minimumStock, LocalDateTime.now());
+                new BigDecimal(cost), stock, minimumStock, LocalDateTime.now(), active);
     }
 }
