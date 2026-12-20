@@ -60,11 +60,11 @@ Weld and MongoDB driver log lines are omitted. Ids and timestamps will differ:
 
 ```text
 Accessories:
-  Product[id=39290893-1544-4f96-a435-6c6fdcebf441, name=Laptop Stand, category=ACCESSORIES, price=29.9, cost=12.0, stock=30, minimumStock=8, createdAt=2026-12-20T11:12:22.768388]
-  Product[id=a32463f2-0c53-4d4c-b963-2ad481940bda, name=USB-C Hub, category=ACCESSORIES, price=39.9, cost=18.0, stock=40, minimumStock=10, createdAt=2026-12-20T11:12:22.768376]
+  Product[id=39290893-1544-4f96-a435-6c6fdcebf441, name=Laptop Stand, category=ACCESSORIES, price=29.9, cost=12.0, stock=30, minimumStock=8, createdAt=2026-12-20T11:15:30.627726, active=true]
+  Product[id=a32463f2-0c53-4d4c-b963-2ad481940bda, name=USB-C Hub, category=ACCESSORIES, price=39.9, cost=18.0, stock=40, minimumStock=10, createdAt=2026-12-20T11:15:30.627714, active=true]
 ```
 
-The application clears the `Product` collection on each run, then inserts six products and queries the `ACCESSORIES` category using the `Category` enum as a named parameter:
+The application clears the `Product` collection on each run, then inserts six products (one of them inactive) and queries the `ACCESSORIES` category using the `Category` enum as a named parameter:
 
 ```java
 template.typedQuery("FROM Product WHERE category = :category ORDER BY name", Product.class)
