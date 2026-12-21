@@ -125,7 +125,51 @@ docker stop mongodb-jakarta-query
 docker rm mongodb-jakarta-query
 ----
 
-== 10. References
+== 10. Jakarta Query functions and expressions
+
+The `com.github.otaviojava.query.functions` package covers scalar functions, arithmetic and string expressions. As before, every class has its own `main` method, loads the catalog through `ProductData` and prints the JCQL statement, its parameters and the returned products. MongoDB is only the demonstration database: the examples teach Jakarta Query, and what is supported depends on the Eclipse JNoSQL driver and the underlying database.
+
+[source,bash]
+----
+mvn exec:java -Dmain.class=com.github.otaviojava.query.functions.NumericFunctionApp
+----
+
+[cols="1,3", options="header"]
+|===
+| Application class | Jakarta Query functionality
+
+| `NumericFunctionApp` | `ABS` on literals, parameters and attributes, combined with comparisons; unsupported numeric functions are reported
+| `StringFunctionApp` | `LOWER`, `UPPER`, `LENGTH`, `LEFT`, `RIGHT`: case-normalized comparisons, name length, prefixes and suffixes
+| `ArithmeticExpressionApp` | `+`, `-`, `*`, `/`, unary `-` and `+`, parentheses and precedence, `price - cost`, inventory value, nulls, decimal precision, division by zero
+| `AttributeComparisonApp` | Attribute against attribute: `stock < minimumStock`, `stock >= minimumStock`, `price > cost`, `price = cost`
+| `StringExpressionApp` | Concatenation with `\|\|`, combined with `=`, `LIKE` and functions
+| `NestedFunctionApp` | Composed functions such as `LOWER(LEFT(name, 8))` and `LENGTH(UPPER(name))`, simple versus composed expressions
+|===
+
+=== Supported with Eclipse JNoSQL 2.0.0-M2 and MongoDB
+
+* Functions: `ABS`, `LOWER`, `UPPER`, `LENGTH`, `LEFT`, `RIGHT`, including nesting.
+* Operators: `+`, `-`, `*`, `/`, unary `+` and `-`, parentheses, `||` concatenation.
+* Comparisons between attributes and between calculated values and named parameters.
+
+=== Not supported (reported by the examples, never emulated in Java)
+
+* `MOD`, `SQRT`, `POWER`, `ROUND`, `FLOOR`, `CEILING`, `EXP` and `LN` are not part of the `2.0.0-M2` grammar and fail to parse.
+* `CONCAT(...)` fails to parse. Use the `||` operator.
+* A function over only a literal or a parameter cannot be the left operand of a condition (`ABS(-50) = 50`, `LOWER('ABC') = 'abc'`). Put it on the right-hand side or apply the function to an attribute.
+* Division by zero (`price / 0`, or a parameter bound to `0`) is rejected by the MongoDB integration with an exception.
+
+=== Where functions are evaluated
+
+* Functions over literals and parameters, such as `LOWER(:name)` or `ABS(:value)`, are evaluated by the application before the query is sent. The database receives the resulting value.
+* Functions and expressions over entity attributes, such as `LOWER(name)` or `price - cost`, are translated into MongoDB expressions and evaluated by the database.
+
+=== Nulls and precision
+
+* An expression involving a null attribute is null. `price - cost > :margin` and `price - cost <= :margin` both skip products without a `cost`, while `NOT price - cost > :margin` returns them. State the intent explicitly with `IS NULL` or `IS NOT NULL`.
+* Monetary values are stored as `Decimal128` and compared by value, so `40` and `40.00` match the same margin.
+
+== 11. References
 
 * https://www.jnosql.org/[Eclipse JNoSQL]
 * https://jakarta.ee/specifications/query/[Jakarta Query]
