@@ -78,7 +78,7 @@ mvn exec:java -Dmain.class=com.github.otaviojava.query.basics.ComparisonQueryApp
 
 ### Sample dataset
 
-`ProductData` upserts 14 products with fixed UUIDs, prices and creation dates (including prices exactly at 100 and 500, products sharing name prefixes, unavailable products and products without a `cost`). Running any example repeatedly never creates duplicates and never removes documents outside the catalog. `DeleteQueryApp` only deletes documents whose id belongs to the catalog and restores it afterwards.
+`ProductData` loads the catalog from `src/main/resources/data/products.json` (via JSON-B) and upserts its 14 products, which have fixed UUIDs, prices and creation dates (including prices exactly at 100 and 500, products sharing name prefixes, unavailable products and products without a `cost`). To add scenarios for new examples, append entries with new fixed ids to that file. Running any example repeatedly never creates duplicates and never removes documents outside the catalog. `DeleteQueryApp` only deletes documents whose id belongs to the catalog and restores it afterwards.
 
 The original smoke test (`mvn exec:java`) inserts different random-UUID products and **clears the whole `Product` collection** first. If you run it, the counts in the examples will include its leftovers, so prefer the classes above.
 
