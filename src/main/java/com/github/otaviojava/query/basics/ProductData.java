@@ -43,6 +43,16 @@ public final class ProductData {
                 product(14, "Laptop Stand", Category.ACCESSORIES, "29.90", "12.00", 30, 8, true, 2026, 2, 2));
     }
 
+    public static List<UUID> ids() {
+        return products().stream().map(Product::id).toList();
+    }
+
+    public static String summary(Product product) {
+        return String.format("%-28s %-11s price=%-7s cost=%-6s stock=%-2d active=%s",
+                product.name(), product.category(), product.price(), product.cost(),
+                product.stock(), product.active());
+    }
+
     public static void populate(Template template) {
         for (Product product : products()) {
             if (template.find(Product.class, product.id()).isPresent()) {
